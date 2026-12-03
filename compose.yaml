@@ -3,6 +3,10 @@ name: sms-spam
 services:
   api:
     build: .
+    environment:
+      BATCH_DB_PATH: /batch/batch.db
+    volumes:
+      - batch-data:/batch
     ports:
       - "8000:8000"
     healthcheck:
@@ -21,6 +25,15 @@ services:
     depends_on:
       api:
         condition: service_healthy
+
+  batch:
+    build: .
+    command: ["python", "batch_predict.py", "--watch", "--seed-demo", "--interval", "300"]
+    environment:
+      BATCH_DB_PATH: /batch/batch.db
+    volumes:
+      - batch-data:/batch
+    restart: unless-stopped
 
   mlflow:
     build: .
@@ -49,3 +62,4 @@ services:
 
 volumes:
   mlflow-data:
+  batch-data:

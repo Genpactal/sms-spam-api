@@ -3,4 +3,5 @@
 !main.py
 !frontend.py
 !train.py
+!batch_predict.py
 !model.joblib

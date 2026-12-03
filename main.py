@@ -4,6 +4,8 @@ import joblib
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from batch_predict import add_messages, get_results
+
 
 app = FastAPI(title="SMS Spam Detection API")
 model = joblib.load(Path(__file__).with_name("model.joblib"))
@@ -21,4 +23,17 @@ def root():
 
 @app.post("/predict")
 def predict(body: Message):
-    return {"prediction": model.predict([body.message])[0]}
+    prediction = model.predict([body.message])[0]
+    add_messages([body.message])
+    return {"prediction": prediction}
+
+
+@app.post("/batch", status_code=202)
+def queue_message(body: Message):
+    message_id = add_messages([body.message])[0]
+    return {"id": message_id, "status": "pending"}
+
+
+@app.get("/batch")
+def batch_results():
+    return get_results()
